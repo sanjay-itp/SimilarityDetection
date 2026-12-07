@@ -173,6 +173,16 @@ textarea.input { min-height: 72px; resize: vertical; }
   display: flex; flex-direction: column; gap: 8px; max-height: 168px; overflow-y: auto;
   padding: 10px 12px; border: 1px solid var(--color-line); border-radius: var(--radius);
 }
+.multiselect { position: relative; }
+.multiselect__button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.multiselect__button > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiselect__caret { color: var(--color-muted); font-size: 12px; }
+.multiselect.is-open .multiselect__button { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.multiselect__list {
+  display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 6px;
+  padding: 10px 12px; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-bg);
+}
+.multiselect__tools { display: flex; gap: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--color-line); }
 .help { font-size: 12px; color: var(--color-muted); }
 .error { font-size: 13px; color: var(--color-error); }
 .form-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }

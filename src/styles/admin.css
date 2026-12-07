@@ -54,13 +54,17 @@
 .role-admin .summary code { font-size: 14px; }
 
 /* ---------- Courses & terms, System settings ---------- */
-.role-admin .settings-layout,
-.role-admin .courses-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+.role-admin .settings-layout { grid-template-columns: minmax(0, 1fr) 380px; }
 
 @media (max-width: 1100px) {
-  .role-admin .settings-layout,
-  .role-admin .courses-layout { grid-template-columns: 1fr; }
+  .role-admin .settings-layout { grid-template-columns: 1fr; }
 }
+
+/* Courses table: full width, no sideways scrolling; long lists scroll down inside the card. */
+.role-admin .courses-table { max-height: 480px; overflow-x: hidden; overflow-y: auto; }
+.role-admin .courses-table .table { table-layout: auto; }
+.role-admin .courses-table .table th { position: sticky; top: 0; z-index: 1; }
+.role-admin .courses-table .table td { overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {
   .role-admin .modal { align-items: flex-end; padding: 0; }

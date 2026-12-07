@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { Empty, ErrorMessage, Loading, Notice, PageHeader, Tabs, Tag } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading, Notice, Tabs, Tag } from "../../components/ui.jsx";
 import { dueAt, formatDate, formatShort, roman } from "../../utils/format.js";
 import AssignmentForm from "./AssignmentForm.jsx";
+import TeacherHeader from "./TeacherHeader.jsx";
 
 function statusLabel(a) {
   if (a.status === "draft") return "Draft";
@@ -40,15 +41,14 @@ export default function TeacherCourse() {
 
   return (
     <>
-      <PageHeader
-        title={`${course.code} · ${course.name}`}
+      <TeacherHeader
         subtitle={`${course.programme} · Semester ${roman(course.semester)} · ${students.length} student${students.length === 1 ? "" : "s"}`}
         actions={
           <button className="btn btn--primary" type="button" onClick={focusForm}>New assignment</button>
         }
       />
 
-      {courses.length > 1 && (
+      {courses.length > 0 && (
         <Tabs
           label="Your courses"
           value={course.id}

@@ -549,6 +549,29 @@ export const api = {
     return reply({ user: safeUser(user), tempPassword: password });
   },
 
+  /** Edits a student's profile: name, email, student ID, programme and semester. */
+  async updateStudent(id, input) {
+    const d = read();
+    const u = d.users.find((x) => x.id === id && x.role === "student");
+    if (!u) fail("Student not found.");
+    if (!input.name?.trim()) fail("Enter the student's full name.");
+    if (!isEmail(input.email)) fail("Enter a valid email address.");
+    const email = input.email.trim().toLowerCase();
+    if (d.users.some((x) => x.id !== id && x.email === email)) fail(`An account already uses ${email}.`);
+    if (!input.programme) fail("Choose a programme.");
+    const programme = d.faculties.find((f) => f.code === input.programme);
+    const semester = Number(input.semester);
+    if (!semester || (programme && semester > programme.semesters)) fail("Choose a valid semester.");
+    u.name = input.name.trim();
+    u.email = email;
+    u.studentId = input.studentId?.trim() || "";
+    u.programme = input.programme;
+    u.semester = semester;
+    log(d, "Student profile updated", u.email);
+    write(d);
+    return reply(safeUser(u));
+  },
+
   /**
    * REAL CALL (not mocked): emails a new student or teacher their name, email
    * and temporary password through the mail service (server/mail-server.js).

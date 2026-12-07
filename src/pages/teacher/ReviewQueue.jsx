@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { Empty, ErrorMessage, Loading, PageHeader } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading } from "../../components/ui.jsx";
+import TeacherHeader from "./TeacherHeader.jsx";
 import { dueAt, formatShort } from "../../utils/format.js";
 import PairRow from "./PairRow.jsx";
 
@@ -14,7 +15,7 @@ export default function ReviewQueue() {
 
   return (
     <>
-      <PageHeader title="Review queue" subtitle={`${data.pending.length} flagged pair${data.pending.length === 1 ? "" : "s"} across your courses`} />
+      <TeacherHeader subtitle={`Review queue · ${data.pending.length} flagged pair${data.pending.length === 1 ? "" : "s"} across your courses`} />
 
       <section className="card" aria-labelledby="pending-title">
         <h2 className="card__title" id="pending-title">Flagged pairs</h2>

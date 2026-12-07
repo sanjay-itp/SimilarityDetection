@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
 import { Empty, ErrorMessage, Field, Loading, Notice, PageHeader } from "../../components/ui.jsx";
@@ -12,18 +11,6 @@ export default function CoursesTerms() {
   const [courseError, setCourseError] = useState(null);
   const [facultyError, setFacultyError] = useState(null);
   const [notice, setNotice] = useState("");
-  const [params, setParams] = useSearchParams();
-  const ready = Boolean(data);
-
-  // Reached from the dashboard's "Add new course" (?new=1): jump to the course form.
-  useEffect(() => {
-    if (!ready || params.get("new") !== "1") return;
-    const code = document.getElementById("c-code");
-    code?.scrollIntoView({ behavior: "smooth", block: "center" });
-    code?.focus();
-    setParams({}, { replace: true });
-  }, [ready, params, setParams]);
-
   if (loading && !data) return <Loading />;
   if (error) return <ErrorMessage error={error} />;
 
@@ -76,62 +63,35 @@ export default function CoursesTerms() {
       <PageHeader title="Courses & terms" subtitle="Faculties, semesters and courses" />
       <Notice onClose={() => setNotice("")}>{notice}</Notice>
 
-      <div className="layout-side courses-layout">
-        <div className="stack">
-          <section className="card" aria-labelledby="courses-title">
+      <div className="stack">
+        <section className="card" aria-labelledby="courses-title">
+          <div className="card__head">
             <h2 className="card__title" id="courses-title">Courses</h2>
-            {courses.length === 0 ? (
-              <Empty>No courses yet. Add the first one with the form.</Empty>
-            ) : (
-              <div className="table-wrap">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Code</th><th scope="col">Course</th><th scope="col">Programme</th>
-                      <th scope="col">Teacher</th><th scope="col">Students</th>
+            <span className="muted">{courses.length} course{courses.length === 1 ? "" : "s"}</span>
+          </div>
+          {courses.length === 0 ? (
+            <Empty>No courses yet. Add the first one below.</Empty>
+          ) : (
+            <div className="table-wrap courses-table">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Code</th><th scope="col">Course</th><th scope="col">Programme</th>
+                    <th scope="col">Semester</th><th scope="col">Teacher</th><th scope="col">Students</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.map((c) => (
+                    <tr key={c.id}>
+                      <td>{c.code}</td><td>{c.name}</td><td>{c.programme}</td><td>Semester {roman(c.semester)}</td>
+                      <td>{c.teacherName}</td><td>{c.studentCount}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {courses.map((c) => (
-                      <tr key={c.id}>
-                        <td>{c.code}</td><td>{c.name}</td><td>{c.programme} · Sem {roman(c.semester)}</td>
-                        <td>{c.teacherName}</td><td>{c.studentCount}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className="card" aria-labelledby="faculties-title">
-            <h2 className="card__title" id="faculties-title">Faculties &amp; semesters</h2>
-            <p className="card__desc">Opening the next semester moves every student in that faculty forward by one semester.</p>
-            {faculties.length === 0 && <Empty>No faculties yet. Add one below.</Empty>}
-            {faculties.map((f) => (
-              <div className="row" key={f.code}>
-                <div>
-                  <div className="row__title">{f.code} · {f.name}</div>
-                  <div className="row__meta">Semesters I to {roman(f.semesters)} · current: Semester {roman(f.current)}</div>
-                </div>
-                <div className="row__actions">
-                  <button className="btn btn--small" type="button" disabled={f.current >= f.semesters} onClick={() => nextSemester(f)}>
-                    Open next semester
-                  </button>
-                </div>
-              </div>
-            ))}
-            <form className="form" onSubmit={addFaculty} noValidate aria-label="New faculty">
-              <div className="field-row">
-                <Field label="Faculty code" htmlFor="f-code"><input className="input" id="f-code" value={faculty.code} onChange={setF("code")} placeholder="BCA" /></Field>
-                <Field label="Semesters" htmlFor="f-sem"><input className="input" id="f-sem" type="number" min="1" max="12" value={faculty.semesters} onChange={setF("semesters")} /></Field>
-              </div>
-              <Field label="Faculty name" htmlFor="f-name"><input className="input" id="f-name" value={faculty.name} onChange={setF("name")} placeholder="Computer Application" /></Field>
-              <ErrorMessage error={facultyError} />
-              <div className="form-actions"><button className="btn" type="submit">Add faculty</button></div>
-            </form>
-          </section>
-        </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         <form className="card form" onSubmit={addCourse} noValidate aria-labelledby="new-course-title">
           <h2 className="card__title" id="new-course-title">New course</h2>
@@ -147,25 +107,57 @@ export default function CoursesTerms() {
                   </select>
                 </Field>
               </div>
-              <Field label="Course name" htmlFor="c-name"><input className="input" id="c-name" value={course.name} onChange={setC("name")} placeholder="Academic Writing" /></Field>
-              <Field label="Semester" htmlFor="c-sem">
-                <select className="input" id="c-sem" value={course.semester || selectedProgramme?.current} onChange={setC("semester")}>
-                  {Array.from({ length: selectedProgramme?.semesters ?? 8 }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>Semester {roman(n)}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Teacher" htmlFor="c-teacher">
-                <select className="input" id="c-teacher" value={course.teacherId} onChange={setC("teacherId")}>
-                  <option value="">Assign later</option>
-                  {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-              </Field>
+              <div className="field-row">
+                <Field label="Course name" htmlFor="c-name"><input className="input" id="c-name" value={course.name} onChange={setC("name")} placeholder="Academic Writing" /></Field>
+                <Field label="Semester" htmlFor="c-sem">
+                  <select className="input" id="c-sem" value={course.semester || selectedProgramme?.current} onChange={setC("semester")}>
+                    {Array.from({ length: selectedProgramme?.semesters ?? 8 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>Semester {roman(n)}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <div className="field-row">
+                <Field label="Teacher" htmlFor="c-teacher">
+                  <select className="input" id="c-teacher" value={course.teacherId} onChange={setC("teacherId")}>
+                    <option value="">Sign up later</option>
+                    {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </Field>
+              </div>
               <ErrorMessage error={courseError} />
-              <button className="btn btn--primary btn--block" type="submit">Add course</button>
+              <div className="form-actions"><button className="btn btn--primary" type="submit">Add course</button></div>
             </>
           )}
         </form>
+
+        <section className="card" aria-labelledby="faculties-title">
+          <h2 className="card__title" id="faculties-title">Faculties &amp; semesters</h2>
+          <p className="card__desc">Opening the next semester moves every student in that faculty forward by one semester.</p>
+          {faculties.length === 0 && <Empty>No faculties yet. Add one below.</Empty>}
+          {faculties.map((f) => (
+            <div className="row" key={f.code}>
+              <div>
+                <div className="row__title">{f.code} · {f.name}</div>
+                <div className="row__meta">Semesters I to {roman(f.semesters)} · current: Semester {roman(f.current)}</div>
+              </div>
+              <div className="row__actions">
+                <button className="btn btn--small" type="button" disabled={f.current >= f.semesters} onClick={() => nextSemester(f)}>
+                  Open next semester
+                </button>
+              </div>
+            </div>
+          ))}
+          <form className="form" onSubmit={addFaculty} noValidate aria-label="New faculty">
+            <div className="field-row">
+              <Field label="Faculty code" htmlFor="f-code"><input className="input" id="f-code" value={faculty.code} onChange={setF("code")} placeholder="BCA" /></Field>
+              <Field label="Semesters" htmlFor="f-sem"><input className="input" id="f-sem" type="number" min="1" max="12" value={faculty.semesters} onChange={setF("semesters")} /></Field>
+            </div>
+            <Field label="Faculty name" htmlFor="f-name"><input className="input" id="f-name" value={faculty.name} onChange={setF("name")} placeholder="Computer Application" /></Field>
+            <ErrorMessage error={facultyError} />
+            <div className="form-actions"><button className="btn" type="submit">Add faculty</button></div>
+          </form>
+        </section>
       </div>
     </>
   );

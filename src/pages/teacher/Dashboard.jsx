@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { Empty, ErrorMessage, Loading, PageHeader, StatCard } from "../../components/ui.jsx";
-import { greeting } from "../../utils/format.js";
+import { Empty, ErrorMessage, Loading, StatCard } from "../../components/ui.jsx";
+import TeacherHeader from "./TeacherHeader.jsx";
 import PairRow from "./PairRow.jsx";
 
 export default function TeacherDashboard() {
@@ -16,8 +16,7 @@ export default function TeacherDashboard() {
 
   return (
     <>
-      <PageHeader
-        title={`${greeting()}, ${user.name}`}
+      <TeacherHeader
         actions={
           firstCourse && <Link className="btn btn--primary" to={`/teacher/courses/${firstCourse.id}`}>New assignment</Link>
         }

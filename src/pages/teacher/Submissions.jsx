@@ -2,7 +2,8 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { Empty, ErrorMessage, Loading, PageHeader, Tag } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading, Tag } from "../../components/ui.jsx";
+import TeacherHeader from "./TeacherHeader.jsx";
 import { download, dueAt, formatDate, formatShort, shortTitle, toCsv } from "../../utils/format.js";
 
 export default function Submissions() {
@@ -26,9 +27,8 @@ export default function Submissions() {
 
   return (
     <>
-      <PageHeader
-        title={`${shortTitle(a.title)} · Submissions`}
-        subtitle={`${a.course.code} · Due ${formatDate(dueAt(a), { time: true })} · ${rows.length} of ${studentCount} submitted`}
+      <TeacherHeader
+        subtitle={`${shortTitle(a.title)} submissions · ${a.course.code} · Due ${formatDate(dueAt(a), { time: true })} · ${rows.length} of ${studentCount} submitted`}
         actions={<button className="btn" type="button" onClick={exportList}>Export list</button>}
       />
 

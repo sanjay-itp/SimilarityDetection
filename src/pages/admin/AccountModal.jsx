@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api.js";
 import Modal from "../../components/Modal.jsx";
+import MultiSelect from "../../components/MultiSelect.jsx";
 import { ErrorMessage, Field } from "../../components/ui.jsx";
 import { roman } from "../../utils/format.js";
 
@@ -15,7 +16,7 @@ function blank(role, faculties) {
   return {
     role, name: "", email: "", studentId: "",
     programme: f?.code ?? "", semester: f?.current ?? 1, faculty: f?.code ?? "",
-    courseIds: [], sendInvite: true,
+    semesters: [], courseIds: [], sendInvite: true,
   };
 }
 
@@ -45,8 +46,27 @@ export default function AccountModal({ role, open, onClose, faculties = [], cour
 
   const set = (key) => (e) =>
     setForm((f) => ({ ...f, [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-  const toggleCourse = (id) =>
-    setForm((f) => ({ ...f, courseIds: f.courseIds.includes(id) ? f.courseIds.filter((x) => x !== id) : [...f.courseIds, id] }));
+  const inSemesters = (c, sems) => sems.includes(Number(c.semester));
+  // Picking semesters narrows the course list; courses outside them are dropped.
+  const setSemesters = (sems) =>
+    setForm((f) => ({
+      ...f,
+      semesters: sems,
+      courseIds: f.courseIds.filter((id) => courses.some((c) => c.id === id && inSemesters(c, sems))),
+    }));
+  const maxSemesters = Math.max(0, ...faculties.map((f) => Number(f.semesters) || 0), ...courses.map((c) => Number(c.semester) || 0));
+  const semesterOptions = Array.from({ length: maxSemesters }, (_, i) => i + 1).map((n) => {
+    const count = courses.filter((c) => Number(c.semester) === n).length;
+    return { value: n, label: `Semester ${roman(n)}`, hint: `(${count} course${count === 1 ? "" : "s"})` };
+  });
+  const courseOptions = courses
+    .filter((c) => inSemesters(c, form.semesters))
+    .sort((a, b) => a.semester - b.semester || a.code.localeCompare(b.code))
+    .map((c) => ({
+      value: c.id,
+      label: `${c.code} · ${c.name}`,
+      hint: `(${c.programme} · Sem ${roman(c.semester)}${c.teacherName ? ` · now: ${c.teacherName}` : ""})`,
+    }));
   const programme = faculties.find((f) => f.code === form.programme);
 
   async function onSubmit(e) {
@@ -181,19 +201,25 @@ export default function AccountModal({ role, open, onClose, faculties = [], cour
               </select>
             </Field>
           )}
-          <Field label="Assign courses (optional)">
-            {courses.length === 0 ? (
-              <p className="help">No courses yet. Add them under Courses &amp; terms.</p>
-            ) : (
-              <div className="checklist">
-                {courses.map((c) => (
-                  <label className="check" key={c.id}>
-                    <input type="checkbox" checked={form.courseIds.includes(c.id)} onChange={() => toggleCourse(c.id)} />
-                    {c.code} · {c.name}{c.teacherName ? ` (now: ${c.teacherName})` : ""}
-                  </label>
-                ))}
-              </div>
-            )}
+          <Field label="Semesters" htmlFor="acc-semesters">
+            <MultiSelect
+              id="acc-semesters"
+              options={semesterOptions}
+              value={form.semesters}
+              onChange={setSemesters}
+              placeholder="Choose semesters"
+              emptyText="No semesters yet. Add a faculty under Courses & terms."
+            />
+          </Field>
+          <Field label="Courses" htmlFor="acc-courses">
+            <MultiSelect
+              id="acc-courses"
+              options={courseOptions}
+              value={form.courseIds}
+              onChange={(ids) => setForm((f) => ({ ...f, courseIds: ids }))}
+              placeholder={form.semesters.length ? "Choose courses" : "Choose semesters first"}
+              emptyText={form.semesters.length ? "No courses in the chosen semesters." : "Choose one or more semesters first."}
+            />
           </Field>
         </>
       )}

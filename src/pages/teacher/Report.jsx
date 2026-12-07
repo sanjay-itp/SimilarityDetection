@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { ErrorMessage, Field, Loading, PageHeader, Tag } from "../../components/ui.jsx";
+import { ErrorMessage, Field, Loading, Tag } from "../../components/ui.jsx";
+import TeacherHeader from "./TeacherHeader.jsx";
 import { formatDate, shortTitle } from "../../utils/format.js";
 
 /** Wraps every matching passage in <mark>, case-insensitive. */
@@ -59,9 +60,8 @@ export default function Report() {
 
   return (
     <>
-      <PageHeader
-        title={`${p.aView.name} and ${p.bView.name}`}
-        subtitle={`${shortTitle(a.title)} · ${a.course.code} · Threshold ${a.threshold}%`}
+      <TeacherHeader
+        subtitle={`${p.aView.name} and ${p.bView.name} · ${shortTitle(a.title)} · ${a.course.code} · Threshold ${a.threshold}%`}
         actions={<Link className="btn" to={backTo}>Back to submissions</Link>}
       />
 

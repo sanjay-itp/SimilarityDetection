@@ -1,15 +1,18 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
 import { DEMO_PASSWORD } from "../../services/mockData.js";
-import { Empty, ErrorMessage, Loading, PageHeader, StatCard } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading, Notice, PageHeader, StatCard } from "../../components/ui.jsx";
 import { relative } from "../../utils/format.js";
+import CourseModal from "./CourseModal.jsx";
 
 const CHART_HEIGHT = 200;
 
 export default function AdminDashboard() {
-  const { data, loading, error } = useAsync(() => api.getAdminHome(), []);
-  if (loading) return <Loading />;
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState("");
+  const { data, loading, error, reload } = useAsync(() => api.getAdminHome(), []);
+  if (loading && !data) return <Loading />;
   if (error) return <ErrorMessage error={error} />;
 
   const { institution, users, flagRate } = data;
@@ -21,8 +24,10 @@ export default function AdminDashboard() {
       <PageHeader
         title="System overview"
         subtitle={`${institution?.name ?? "Origyn"}${institution?.department ? ` · ${institution.department}` : ""}`}
-        actions={<Link className="btn btn--primary" to="/admin/courses?new=1">Add new course</Link>}
+        actions={<button className="btn btn--primary" type="button" onClick={() => setAdding(true)}>Add new course</button>}
       />
+
+      <Notice onClose={() => setNotice("")}>{notice}</Notice>
 
       {institution?.demo && (
         <div className="note">
@@ -71,6 +76,15 @@ export default function AdminDashboard() {
           </ul>
         </section>
       </div>
+
+      <CourseModal
+        open={adding}
+        onClose={() => setAdding(false)}
+        onCreated={(c) => {
+          setNotice(`Added ${c.code} · ${c.name}.`);
+          reload();
+        }}
+      />
     </>
   );
 }

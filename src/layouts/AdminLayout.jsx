@@ -8,7 +8,6 @@ const NAV = [
   { to: "/admin/teachers", label: "Teachers" },
   { to: "/admin/courses", label: "Courses & terms" },
   { to: "/admin/settings", label: "System settings" },
-  { label: "Audit log", disabled: true },
 ];
 
 export default function AdminLayout() {
