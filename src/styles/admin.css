@@ -60,8 +60,19 @@
   .role-admin .settings-layout { grid-template-columns: 1fr; }
 }
 
-/* Courses table: full width, no sideways scrolling; long lists scroll down inside the card. */
-.role-admin .courses-table { max-height: 480px; overflow-x: hidden; overflow-y: auto; }
+/* Courses table: full width, no sideways scrolling. It has its own vertical
+   scroll bar, always shown, so the course list scrolls separately from the page. */
+.role-admin .courses-table {
+  height: 320px;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) var(--color-soft);
+}
+.role-admin .courses-table::-webkit-scrollbar { width: 10px; }
+.role-admin .courses-table::-webkit-scrollbar-track { background: var(--color-soft); }
+.role-admin .courses-table::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 999px; border: 2px solid var(--color-soft); }
+.role-admin .courses-table::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
 .role-admin .courses-table .table { table-layout: auto; }
 .role-admin .courses-table .table th { position: sticky; top: 0; z-index: 1; }
 .role-admin .courses-table .table td { overflow-wrap: anywhere; }
