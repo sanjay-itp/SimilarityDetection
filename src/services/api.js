@@ -395,6 +395,7 @@ export const api = {
         .filter((a) => a.status !== "draft")
         .map((a) => ({ ...withCourse(d, a), submitted: subs.filter((s) => s.assignmentId === a.id).length }))
         .sort((x, y) => dueAt(y) - dueAt(x)),
+      settings: d.settings,
       activeAssignments: assignments.filter(isOpen).length,
       submissionCount: subs.length,
       newSubmissions: subs.filter((s) => new Date(s.submittedAt).getTime() > since).length,
@@ -577,7 +578,11 @@ export const api = {
     });
   },
 
-  /** Returns the new user and a one-time temporary password to hand over. */
+  /**
+   * Returns the new user and a one-time temporary password to hand over.
+   * Accounts are an administrator's job: there is deliberately no call here
+   * that lets a teacher or student delete their own account, or anyone else's.
+   */
   async createUser(input) {
     const d = read();
     const { user, password } = buildUser(d, input);

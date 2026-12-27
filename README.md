@@ -202,7 +202,8 @@ Not built yet (shown greyed out in the menus): Profile, Audit log.
 ### Phase 8 changes
 
 Teacher
-- **Dashboard:** a **Your courses** card lists every course the teacher takes, each with its active assignments, submissions and awaiting review. Opening a card goes to that course. The **New assignment** button is gone from the dashboard; assignments are added from the course.
+- **Dashboard:** a **Your courses** card lists every course the teacher takes, each with its active assignments, submissions and awaiting review. Every course card carries its own **Add new assignment** button, which opens the assignment popup for that course. The dashboard header itself has no assignment button.
+- **Teachers cannot delete accounts, their own included.** There is no call in `api.js` that removes a user, and nothing in the teacher workspace offers it. Administrators add and remove teachers under **Teachers**; a teacher can change only their own password.
 - **My Courses** is a list of the teacher's courses with their counts instead of a redirect to the first one. Opening one shows that course's assignments, with **New assignment** and a **Back** button.
 - **New assignment is a popup** (`AssignmentModal.jsx`, replacing the inline `AssignmentForm.jsx`). Edit opens the same popup prefilled. Save draft and Publish to course both sit in its footer.
 - **Settings** works: the teacher sees their profile (name, email, faculty, institution, status, created) and the courses they teach, and can change their own password through `api.changePassword`. The old password stops working straight away.

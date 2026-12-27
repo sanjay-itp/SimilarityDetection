@@ -56,6 +56,8 @@ export default function TeacherSettings() {
           <h2 className="card__title" id="profile-title">Your profile</h2>
           <p className="card__desc">
             Your administrator keeps these details. Ask them to change your name, email or courses.
+            Teacher accounts are created and removed by administrators only, so there is no way to
+            delete your own account here. Your password is yours to change.
           </p>
           <dl className="summary">
             <div><dt>Name</dt><dd>{me.name}</dd></div>

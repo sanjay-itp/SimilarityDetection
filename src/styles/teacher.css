@@ -9,9 +9,10 @@
 .role-teacher .course-card {
   display: flex; flex-direction: column; gap: 2px;
   padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius);
-  color: inherit; font-weight: 400;
 }
-.role-teacher .course-card:hover { border-color: var(--color-line-strong); background: var(--color-soft); }
+.role-teacher .course-card:hover { border-color: var(--color-line-strong); }
+.role-teacher .course-card__link { display: flex; flex-direction: column; gap: 2px; color: inherit; font-weight: 400; }
+.role-teacher .course-card__link:hover .course-card__name { text-decoration: underline; }
 .role-teacher .course-card__code { font-size: 14px; font-weight: 600; color: var(--color-accent); }
 .role-teacher .course-card__name { font-size: 14px; font-weight: 500; }
 .role-teacher .course-card__meta { font-size: 12px; color: var(--color-muted); }
@@ -20,6 +21,7 @@
 .role-teacher .course-card__stats dt { font-size: 11px; color: var(--color-muted); }
 .role-teacher .course-card__stats dd { font-size: 18px; font-weight: 600; }
 .role-teacher .course-card__stats dd.is-flagged { color: var(--color-accent); }
+.role-teacher .course-card__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
 /* ---------- My Courses / Settings: rows that open a page ---------- */
 .role-teacher .row--link { color: inherit; font-weight: 400; }
