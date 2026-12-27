@@ -16,43 +16,6 @@
 .role-admin .list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .role-admin .credentials td:last-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--color-text); }
 
-/* ---------- Add student / teacher / admin popup ---------- */
-.role-admin .modal {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-}
-.role-admin .modal__scrim { position: absolute; inset: 0; background: var(--color-scrim); }
-.role-admin .modal__panel {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  max-height: calc(100vh - 48px);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
-  overflow: hidden;
-}
-.role-admin .modal__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 24px 0; }
-.role-admin .modal__title { font-size: 20px; font-weight: 600; }
-.role-admin .modal__body { padding: 20px 24px; overflow-y: auto; }
-.role-admin .modal__footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--color-line); }
-
-/* Success view inside the popup */
-.role-admin .summary { display: flex; flex-direction: column; }
-.role-admin .summary > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--color-line); }
-.role-admin .summary > div:last-child { border-bottom: 0; }
-.role-admin .summary dt { color: var(--color-muted); }
-.role-admin .summary dd { font-weight: 500; text-align: right; word-break: break-all; }
-.role-admin .summary code { font-size: 14px; }
-
 /* ---------- Courses & faculty, System settings ---------- */
 .role-admin .settings-layout { grid-template-columns: minmax(0, 1fr) 380px; }
 
@@ -76,11 +39,6 @@
 .role-admin .courses-table .table { table-layout: auto; }
 .role-admin .courses-table .table th { position: sticky; top: 0; z-index: 1; }
 .role-admin .courses-table .table td { overflow-wrap: anywhere; }
-
-@media (max-width: 560px) {
-  .role-admin .modal { align-items: flex-end; padding: 0; }
-  .role-admin .modal__panel { max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-}
 
 /* Clickable rows in the Students / Teachers lists open the details popup */
 .role-admin .table tr.clickable { cursor: pointer; }

@@ -5,7 +5,7 @@ import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
 import { Empty, ErrorMessage, Loading, Notice, Tabs, Tag } from "../../components/ui.jsx";
 import { dueAt, formatDate, formatShort, roman } from "../../utils/format.js";
-import AssignmentForm from "./AssignmentForm.jsx";
+import AssignmentModal from "./AssignmentModal.jsx";
 import TeacherHeader from "./TeacherHeader.jsx";
 
 function statusLabel(a) {
@@ -18,6 +18,7 @@ export default function TeacherCourse() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const { data, loading, error, reload } = useAsync(() => api.getTeacherCourse(user.id, courseId), [user.id, courseId]);
   if (loading && !data) return <Loading />;
@@ -28,27 +29,33 @@ export default function TeacherCourse() {
   async function remove(a) {
     if (!window.confirm(`Delete "${a.title}"? Its submissions and reports are deleted too.`)) return;
     await api.deleteAssignment(user.id, a.id);
-    if (editing?.id === a.id) setEditing(null);
     setNotice(`Deleted ${a.title}.`);
     reload();
   }
 
-  function focusForm() {
+  function openNew() {
     setEditing(null);
-    document.getElementById("assignment-form")?.scrollIntoView({ behavior: "smooth" });
-    document.getElementById("a-title")?.focus();
+    setFormOpen(true);
+  }
+
+  function openEdit(a) {
+    setEditing(a);
+    setFormOpen(true);
   }
 
   return (
     <>
       <TeacherHeader
-        subtitle={`${course.programme} · Semester ${roman(course.semester)} · ${students.length} student${students.length === 1 ? "" : "s"}`}
+        subtitle={`${course.code} · ${course.name} · ${course.programme} · Semester ${roman(course.semester)} · ${students.length} student${students.length === 1 ? "" : "s"}`}
         actions={
-          <button className="btn btn--primary" type="button" onClick={focusForm}>New assignment</button>
+          <>
+            <Link className="btn" to="/teacher/courses">Back</Link>
+            <button className="btn btn--primary" type="button" onClick={openNew}>New assignment</button>
+          </>
         }
       />
 
-      {courses.length > 0 && (
+      {courses.length > 1 && (
         <Tabs
           label="Your courses"
           value={course.id}
@@ -59,12 +66,15 @@ export default function TeacherCourse() {
 
       <Notice onClose={() => setNotice("")}>{notice}</Notice>
 
-      <div className="layout-side course-layout">
-        <section className="card" aria-labelledby="assignments-title">
+      <section className="card" aria-labelledby="assignments-title">
+        <div className="card__head">
           <h2 className="card__title" id="assignments-title">Assignments in this course</h2>
-          {assignments.length === 0 && <Empty>No assignments yet. Create one with the form.</Empty>}
+          <span className="muted">{assignments.length} assignment{assignments.length === 1 ? "" : "s"}</span>
+        </div>
+        {assignments.length === 0 && <Empty>No assignments yet. Add the first one with New assignment.</Empty>}
+        <div className="stack stack--tight">
           {assignments.map((a) => (
-            <article className={`assignment${editing?.id === a.id ? " assignment--editing" : ""}`} key={a.id}>
+            <article className="assignment" key={a.id}>
               <div className="assignment__top">
                 <h3 className="assignment__title">{a.title}</h3>
                 <Tag strong={statusLabel(a) === "Open"}>{statusLabel(a)}</Tag>
@@ -77,26 +87,27 @@ export default function TeacherCourse() {
               </p>
               <div className="assignment__actions">
                 <Link className="btn btn--small" to={`/teacher/assignments/${a.id}`}>Review submissions</Link>
-                <button className="btn btn--small" type="button" onClick={() => setEditing(a)}>Edit</button>
+                <button className="btn btn--small" type="button" onClick={() => openEdit(a)}>Edit</button>
                 <button className="btn btn--small" type="button" onClick={() => remove(a)}>Delete</button>
               </div>
             </article>
           ))}
-        </section>
+        </div>
+      </section>
 
-        <AssignmentForm
-          teacherId={user.id}
-          courseId={course.id}
-          settings={settings}
-          editing={editing}
-          onCancelEdit={() => setEditing(null)}
-          onSaved={(saved, publish) => {
-            setEditing(null);
-            setNotice(publish ? `Published "${saved.title}" to ${course.code}.` : `Saved "${saved.title}".`);
-            reload();
-          }}
-        />
-      </div>
+      <AssignmentModal
+        open={formOpen}
+        teacherId={user.id}
+        courseId={course.id}
+        courseCode={course.code}
+        settings={settings}
+        editing={editing}
+        onClose={() => { setFormOpen(false); setEditing(null); }}
+        onSaved={(saved, publish) => {
+          setNotice(publish ? `Published "${saved.title}" to ${course.code}.` : `Saved "${saved.title}" as a draft.`);
+          reload();
+        }}
+      />
     </>
   );
 }

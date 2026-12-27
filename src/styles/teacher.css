@@ -4,11 +4,29 @@
    dashboard, course & assignments, review queue, submissions, similarity report.
    ========================================================================== */
 
-/* ---------- Course & assignments ---------- */
-.role-teacher .course-layout { grid-template-columns: minmax(0, 1fr) 440px; }
+/* ---------- Dashboard: one card per course ---------- */
+.role-teacher .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.role-teacher .course-card {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius);
+  color: inherit; font-weight: 400;
+}
+.role-teacher .course-card:hover { border-color: var(--color-line-strong); background: var(--color-soft); }
+.role-teacher .course-card__code { font-size: 14px; font-weight: 600; color: var(--color-accent); }
+.role-teacher .course-card__name { font-size: 14px; font-weight: 500; }
+.role-teacher .course-card__meta { font-size: 12px; color: var(--color-muted); }
+.role-teacher .course-card__stats { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-line); }
+.role-teacher .course-card__stats > div { display: flex; flex-direction: column; gap: 2px; }
+.role-teacher .course-card__stats dt { font-size: 11px; color: var(--color-muted); }
+.role-teacher .course-card__stats dd { font-size: 18px; font-weight: 600; }
+.role-teacher .course-card__stats dd.is-flagged { color: var(--color-accent); }
 
+/* ---------- My Courses / Settings: rows that open a page ---------- */
+.role-teacher .row--link { color: inherit; font-weight: 400; }
+.role-teacher .row--link:hover { background: var(--color-soft); }
+
+/* ---------- Course & assignments ---------- */
 .role-teacher .assignment { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--color-line); border-radius: var(--radius); }
-.role-teacher .assignment--editing { border-color: var(--color-accent); }
 .role-teacher .assignment__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .role-teacher .assignment__title { font-size: 14px; font-weight: 600; }
 .role-teacher .assignment__meta { font-size: 12px; color: var(--color-muted); }
@@ -37,6 +55,9 @@
 
 /* Roster */
 
+/* ---------- Settings ---------- */
+.role-teacher .settings-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+
 /* ---------- Similarity report ---------- */
 .role-teacher .report-layout { grid-template-columns: minmax(0, 1fr) 340px; }
 .role-teacher .score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -48,7 +69,8 @@
 .role-teacher .doc__text mark { background: none; color: var(--color-accent); font-weight: 500; }
 
 @media (max-width: 1100px) {
-  .role-teacher .course-layout, .role-teacher .report-layout { grid-template-columns: 1fr; }
+  .role-teacher .report-layout { grid-template-columns: 1fr; }
+  .role-teacher .settings-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .role-teacher .compare { grid-template-columns: 1fr; }

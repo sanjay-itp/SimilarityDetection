@@ -122,10 +122,10 @@ src/
   pages/
     auth/                  Login
     student/               Dashboard, Courses, Assignments, SubmitAssignment (also the "View only" page)
-    teacher/               Dashboard, Courses, Course (+ AssignmentForm), ReviewQueue, Submissions, Report
+    teacher/               Dashboard, Courses, Course (+ AssignmentModal), ReviewQueue, Submissions, Report, Settings
     admin/                 Dashboard, Students, Teachers, AccountModal (add-account popup), CourseModal, UserDetails, CoursesFaculty, SystemSettings
   styles/
-    base.css               tokens + shared components (all roles)
+    base.css               tokens + shared components, popup dialog (all roles)
     auth.css               sign-in only
     student.css            student pages only
     teacher.css            teacher pages only
@@ -184,7 +184,7 @@ Admin
 - Students and Teachers: click a row to see that person's details.
 - New student and teacher accounts are emailed their details (see [Account emails](#account-emails)).
 
-Not built yet (shown greyed out in the menus): Profile, Analytics, teacher Settings, Audit log.
+Not built yet (shown greyed out in the menus): Profile, Audit log.
 
 ---
 
@@ -196,3 +196,17 @@ Not built yet (shown greyed out in the menus): Profile, Analytics, teacher Setti
 - **Teachers:** clicking a teacher opens the same editable profile: name, email, faculty and the courses they teach. Unticking a course leaves that course without a teacher.
 - **Courses & terms is now Courses & faculty**, a four-level drill-down: faculties, then the programmes in a faculty, then that programme's semesters, then the courses in that semester. A **Back** button goes up one level and a trail above the title shows where you are. Add course sits on the semester level with the programme and semester fixed; add programme sits on the faculty level.
 - Programmes now carry the faculty they belong to, so several programmes can sit under one faculty. Demo data has BCA and BSCCSIT under Faculty of Science & Technology, and BIM under Faculty of Management.
+
+---
+
+### Phase 8 changes
+
+Teacher
+- **Dashboard:** a **Your courses** card lists every course the teacher takes, each with its active assignments, submissions and awaiting review. Opening a card goes to that course. The **New assignment** button is gone from the dashboard; assignments are added from the course.
+- **My Courses** is a list of the teacher's courses with their counts instead of a redirect to the first one. Opening one shows that course's assignments, with **New assignment** and a **Back** button.
+- **New assignment is a popup** (`AssignmentModal.jsx`, replacing the inline `AssignmentForm.jsx`). Edit opens the same popup prefilled. Save draft and Publish to course both sit in its footer.
+- **Settings** works: the teacher sees their profile (name, email, faculty, institution, status, created) and the courses they teach, and can change their own password through `api.changePassword`. The old password stops working straight away.
+- **Analytics is removed** from the menu.
+
+Shared
+- The popup dialog and summary-list styles moved from `admin.css` to `base.css`, so every role can use `Modal.jsx`.

@@ -1,25 +1,38 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api.js";
+import Modal from "../../components/Modal.jsx";
 import FileUpload from "../../components/FileUpload.jsx";
 import { ErrorMessage, Field } from "../../components/ui.jsx";
 
 function blank(settings) {
-  return { id: null, title: "", instructions: "", file: null, dueDate: "", dueTime: "23:59", threshold: settings.threshold, references: [] };
+  return {
+    id: null,
+    title: "",
+    instructions: "",
+    file: null,
+    dueDate: "",
+    dueTime: "23:59",
+    threshold: settings.threshold,
+    references: [],
+  };
 }
 
 /**
- * New / edit assignment form. Teachers can attach the assignment itself as a
- * .pdf or .docx file, which students then see on the submit page.
+ * Popup form for one assignment, new or being edited. Teachers can attach the
+ * assignment itself as a .pdf or .docx file, which students then see on the
+ * submit page. Save draft keeps it hidden; Publish to course shows it to
+ * students.
  */
-export default function AssignmentForm({ teacherId, courseId, settings, editing, onSaved, onCancelEdit }) {
+export default function AssignmentModal({ open, teacherId, courseId, courseCode, settings, editing, onClose, onSaved }) {
   const [form, setForm] = useState(() => blank(settings));
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
     setError(null);
     setForm(editing ? { ...blank(settings), ...editing, references: [] } : blank(settings));
-  }, [editing, settings]);
+  }, [open, editing, settings]);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -30,6 +43,7 @@ export default function AssignmentForm({ teacherId, courseId, settings, editing,
       const saved = await api.saveAssignment(teacherId, { ...form, courseId, publish });
       setForm(blank(settings));
       onSaved(saved, publish);
+      onClose();
     } catch (err) {
       setError(err);
     } finally {
@@ -41,21 +55,27 @@ export default function AssignmentForm({ teacherId, courseId, settings, editing,
   const isPublished = isEdit && editing?.status !== "draft";
 
   return (
-    <form
-      className="card form"
-      id="assignment-form"
-      noValidate
-      aria-labelledby="assignment-form-title"
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={isEdit ? "Edit assignment" : "New assignment"}
+      subtitle={courseCode ? `${courseCode} · students see it once it is published` : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         save(true);
       }}
+      footer={
+        <>
+          <button className="btn" type="button" onClick={onClose}>Cancel</button>
+          {!isPublished && (
+            <button className="btn" type="button" disabled={busy} onClick={() => save(false)}>Save draft</button>
+          )}
+          <button className="btn btn--primary" type="submit" disabled={busy}>
+            {busy ? "Saving…" : isPublished ? "Save changes" : "Publish to course"}
+          </button>
+        </>
+      }
     >
-      <div className="card__head">
-        <h2 className="card__title" id="assignment-form-title">{isEdit ? "Edit assignment" : "New assignment"}</h2>
-        {isEdit && <button type="button" className="link-btn" onClick={onCancelEdit}>Cancel edit</button>}
-      </div>
-
       <Field label="Title" htmlFor="a-title">
         <input className="input" id="a-title" value={form.title} onChange={set("title")} placeholder="Essay 3: Social Media & Debate" />
       </Field>
@@ -109,15 +129,6 @@ export default function AssignmentForm({ teacherId, courseId, settings, editing,
       </Field>
 
       <ErrorMessage error={error} />
-
-      <div className="form-actions">
-        {!isPublished && (
-          <button className="btn" type="button" disabled={busy} onClick={() => save(false)}>Save draft</button>
-        )}
-        <button className="btn btn--primary" type="submit" disabled={busy}>
-          {isPublished ? "Save changes" : "Publish to course"}
-        </button>
-      </div>
-    </form>
+    </Modal>
   );
 }

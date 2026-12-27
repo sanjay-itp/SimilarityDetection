@@ -248,3 +248,45 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   .row { flex-wrap: wrap; }
   .search { width: 100%; }
 }
+
+/* ---------- Popup dialog (Modal.jsx), used by every role ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.modal__scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+.modal__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 24px 0; }
+.modal__title { font-size: 20px; font-weight: 600; }
+.modal__body { padding: 20px 24px; overflow-y: auto; }
+.modal__footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--color-line); }
+
+/* Key/value summary list, used in popups and on profile pages */
+.summary { display: flex; flex-direction: column; }
+.summary > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--color-line); }
+.summary > div:last-child { border-bottom: 0; }
+.summary dt { color: var(--color-muted); }
+.summary dd { font-weight: 500; text-align: right; word-break: break-all; }
+.summary code { font-size: 14px; }
+
+@media (max-width: 560px) {
+  .modal { align-items: flex-end; padding: 0; }
+  .modal__panel { max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}

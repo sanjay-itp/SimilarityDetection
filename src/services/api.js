@@ -267,6 +267,21 @@ export const api = {
     return reply(safeUser(u));
   },
 
+  /** Changes the signed-in person's own password. Any role can use it. */
+  async changePassword(userId, currentPassword, newPassword) {
+    const d = read();
+    const u = d.users.find((x) => x.id === userId);
+    if (!u) fail("Account not found.");
+    if (u.password !== currentPassword) fail("Your current password is not correct.");
+    if (!newPassword || newPassword.length < 8) fail("Use a new password with at least 8 characters.");
+    if (newPassword === currentPassword) fail("The new password must be different from the current one.");
+    u.password = newPassword;
+    u.status = "active";
+    log(d, "Password changed", u.email);
+    write(d);
+    return reply(true);
+  },
+
   async getUser(id) {
     const u = read().users.find((x) => x.id === id);
     if (!u) fail("Account not found.");
@@ -364,7 +379,18 @@ export const api = {
     const since = Date.now() - DAY;
 
     return reply({
-      courses,
+      courses: courses.map((c) => {
+        const own = assignments.filter((a) => a.courseId === c.id);
+        const ownIds = own.map((a) => a.id);
+        return {
+          ...c,
+          studentCount: studentsInCourse(d, c).length,
+          assignmentCount: own.filter((a) => a.status !== "draft").length,
+          activeAssignments: own.filter(isOpen).length,
+          submissionCount: subs.filter((x) => ownIds.includes(x.assignmentId)).length,
+          awaitingReview: pairs.filter((x) => ownIds.includes(x.assignmentId) && x.status === "pending").length,
+        };
+      }),
       assignments: assignments
         .filter((a) => a.status !== "draft")
         .map((a) => ({ ...withCourse(d, a), submitted: subs.filter((s) => s.assignmentId === a.id).length }))
@@ -377,6 +403,23 @@ export const api = {
         .filter((p) => p.status === "pending")
         .sort((x, y) => y.score - x.score)
         .map((p) => pairView(d, p)),
+    });
+  },
+
+  /** The teacher's own account for their Settings page: profile and courses. */
+  async getTeacherProfile(teacherId) {
+    const d = read();
+    const u = d.users.find((x) => x.id === teacherId && x.role === "teacher");
+    if (!u) fail("Account not found.");
+    const courses = d.courses
+      .filter((c) => c.teacherId === u.id)
+      .map((c) => ({ ...c, studentCount: studentsInCourse(d, c).length }))
+      .sort((a, b) => a.code.localeCompare(b.code));
+    return reply({
+      user: safeUser(u),
+      courses,
+      faculty: d.faculties.find((f) => f.code === u.faculty) || null,
+      institution: d.institution,
     });
   },
 

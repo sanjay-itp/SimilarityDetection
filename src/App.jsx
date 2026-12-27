@@ -19,6 +19,7 @@ import TeacherCourse from "./pages/teacher/Course.jsx";
 import ReviewQueue from "./pages/teacher/ReviewQueue.jsx";
 import Submissions from "./pages/teacher/Submissions.jsx";
 import Report from "./pages/teacher/Report.jsx";
+import TeacherSettings from "./pages/teacher/Settings.jsx";
 
 import AdminDashboard from "./pages/admin/Dashboard.jsx";
 import Students from "./pages/admin/Students.jsx";
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="review" element={<ReviewQueue />} />
             <Route path="assignments/:assignmentId" element={<Submissions />} />
             <Route path="pairs/:pairId" element={<Report />} />
+            <Route path="settings" element={<TeacherSettings />} />
           </Route>
 
           <Route path="/admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
