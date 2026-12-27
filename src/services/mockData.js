@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Demo data, loaded only when the admin ticks "Load demo data" during setup.
+   Demo data, loaded the first time Origyn opens in this browser.
    Dates are relative to today so "due soon" items always look current.
    ========================================================================== */
 
@@ -40,9 +40,11 @@ const NUM_B =
   "Converting decimal to binary is simple: divide the number by two repeatedly and record the remainders. The answer is the remainders read from bottom to top.";
 
 export function seedDemoData(d) {
+  // Programmes, each under the faculty that runs it.
   d.faculties = [
-    { code: "BCA", name: "Computer Application", semesters: 8, current: 2 },
-    { code: "BIM", name: "Information Management", semesters: 8, current: 3 },
+    { code: "BCA", name: "Computer Application", faculty: "Faculty of Science & Technology", semesters: 8, current: 2 },
+    { code: "BSCCSIT", name: "Computer Science & IT", faculty: "Faculty of Science & Technology", semesters: 8, current: 2 },
+    { code: "BIM", name: "Information Management", faculty: "Faculty of Management", semesters: 8, current: 3 },
   ];
 
   const teacher = (id, name, email, faculty, status = "active") => ({
@@ -65,13 +67,18 @@ export function seedDemoData(d) {
     student("s-tomas", "Tomas Alvarez", "tomas@student.ics.dev", "KU-2026-033")
   );
 
-  const course = (id, code, name, teacherId) => ({ id, code, name, teacherId, programme: "BCA", semester: 2 });
+  const course = (id, code, name, teacherId, programme = "BCA", semester = 2) =>
+    ({ id, code, name, teacherId, programme, semester });
   d.courses = [
     course("engl-210", "ENGL 210", "Academic Writing", "t-thapa"),
     course("cacs-101", "CACS 101", "Computer Fundamentals & Applications", "t-suri"),
     course("dbms-120", "DBMS 120", "Database Management Systems", "t-bajra"),
     course("math-115", "MATH 115", "Discrete Mathematics", "t-magar"),
     course("comm-105", "COMM 105", "Communication Skills", "t-karn"),
+    course("bca-401", "BCA 401", "Software Engineering", "t-bajra", "BCA", 4),
+    course("csit-101", "CSIT 101", "Introduction to Information Technology", "", "BSCCSIT", 1),
+    course("csit-112", "CSIT 112", "C Programming", "t-suri", "BSCCSIT", 2),
+    course("bim-201", "BIM 201", "Business Statistics", "t-magar", "BIM", 3),
   ];
 
   const assignment = (id, courseId, title, status, offset, extra = {}) => ({

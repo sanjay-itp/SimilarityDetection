@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useSetup } from "../../components/SetupGate.jsx";
+import { useAsync } from "../../hooks/useAsync.js";
+import { api } from "../../services/api.js";
 import "../../styles/auth.css";
 
 export default function Login() {
   const { user, login } = useAuth();
-  const { status } = useSetup();
+  const { data: institution } = useAsync(() => api.getInstitution(), []);
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,8 +34,6 @@ export default function Login() {
       setBusy(false);
     }
   }
-
-  const institution = status?.institution;
 
   return (
     <main className="role-auth">

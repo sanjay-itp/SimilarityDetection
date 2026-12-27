@@ -14,10 +14,12 @@
    backend must hash them.
    ========================================================================== */
 
-import { seedDemoData } from "./mockData.js";
+import { DEMO_PASSWORD, seedDemoData } from "./mockData.js";
 import { roman } from "../utils/format.js";
 
 const KEY = "origyn.db.v1";
+/** Shown for programmes saved before faculties were grouped. */
+export const UNGROUPED = "Unassigned faculty";
 const DAY = 86400000;
 
 const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
@@ -40,12 +42,38 @@ function emptyDb() {
   };
 }
 
+/**
+ * The administrator account that ships with the server. There is no first-run
+ * setup screen any more, so the first time this browser opens Origyn it gets a
+ * ready institution, a default administrator and the demo data. Change the
+ * institution under System settings and add real accounts from there.
+ */
+export const DEFAULT_ADMIN = { name: "Administrator", email: "admin@ics.dev", password: DEMO_PASSWORD };
+
+function bootstrap(d) {
+  if (d.users.some((u) => u.role === "admin")) return d;
+  d.institution = { name: "Origyn", department: "", demo: true, createdAt: now() };
+  d.users.push({
+    id: uid("usr"),
+    role: "admin",
+    name: DEFAULT_ADMIN.name,
+    email: DEFAULT_ADMIN.email,
+    password: DEFAULT_ADMIN.password,
+    status: "active",
+    createdAt: now(),
+  });
+  seedDemoData(d);
+  log(d, "Origyn ready", `Default administrator ${DEFAULT_ADMIN.email}`);
+  write(d);
+  return d;
+}
+
 function read() {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? JSON.parse(raw) : emptyDb();
+    return bootstrap(raw ? JSON.parse(raw) : emptyDb());
   } catch {
-    return emptyDb();
+    return bootstrap(emptyDb());
   }
 }
 
@@ -221,41 +249,11 @@ function parseCsv(text) {
 /* ========================================================================== */
 
 export const api = {
-  /* ---------- Setup & sign-in ---------- */
+  /* ---------- Sign-in ---------- */
 
-  async getSetupStatus() {
+  async getInstitution() {
     const d = read();
-    return reply({ needsSetup: !d.users.some((u) => u.role === "admin"), institution: d.institution });
-  },
-
-  async completeSetup({ institutionName, department, adminName, email, password, loadDemo }) {
-    if (read().users.some((u) => u.role === "admin")) fail("Origyn is already set up on this server.");
-    if (!institutionName?.trim()) fail("Enter your institution's name.");
-    if (!adminName?.trim()) fail("Enter your full name.");
-    if (!isEmail(email)) fail("Enter a valid email address.");
-    if (!password || password.length < 8) fail("Use a password with at least 8 characters.");
-
-    const d = emptyDb();
-    d.institution = {
-      name: institutionName.trim(),
-      department: department?.trim() || "",
-      demo: Boolean(loadDemo),
-      createdAt: now(),
-    };
-    const admin = {
-      id: uid("usr"),
-      role: "admin",
-      name: adminName.trim(),
-      email: email.trim().toLowerCase(),
-      password,
-      status: "active",
-      createdAt: now(),
-    };
-    d.users.push(admin);
-    if (loadDemo) seedDemoData(d);
-    log(d, "Origyn set up", `${d.institution.name} · by ${admin.name}`);
-    write(d);
-    return reply(safeUser(admin));
+    return reply(d.institution);
   },
 
   async login(email, password) {
@@ -531,7 +529,7 @@ export const api = {
           courses: u.role === "teacher" ? d.courses.filter((c) => c.teacherId === u.id).map((c) => c.code) : [],
         }))
         .sort((x, y) => x.name.localeCompare(y.name)),
-      faculties: d.faculties,
+      faculties: d.faculties.map((f) => ({ ...f, faculty: f.faculty || UNGROUPED })),
       courses: d.courses.map((c) => ({ ...c, teacherName: c.teacherId ? userName(d, c.teacherId) : "" })),
     });
   },
@@ -568,6 +566,29 @@ export const api = {
     u.programme = input.programme;
     u.semester = semester;
     log(d, "Student profile updated", u.email);
+    write(d);
+    return reply(safeUser(u));
+  },
+
+  /** Edits a teacher's profile: name, email, faculty and the courses they teach. */
+  async updateTeacher(id, input) {
+    const d = read();
+    const u = d.users.find((x) => x.id === id && x.role === "teacher");
+    if (!u) fail("Teacher not found.");
+    if (!input.name?.trim()) fail("Enter the teacher's full name.");
+    if (!isEmail(input.email)) fail("Enter a valid email address.");
+    const email = input.email.trim().toLowerCase();
+    if (d.users.some((x) => x.id !== id && x.email === email)) fail(`An account already uses ${email}.`);
+    u.name = input.name.trim();
+    u.email = email;
+    u.faculty = input.faculty || "";
+    if (Array.isArray(input.courseIds)) {
+      for (const c of d.courses) {
+        if (input.courseIds.includes(c.id)) c.teacherId = u.id;
+        else if (c.teacherId === u.id) c.teacherId = "";
+      }
+    }
+    log(d, "Teacher profile updated", u.email);
     write(d);
     return reply(safeUser(u));
   },
@@ -619,7 +640,7 @@ export const api = {
   async getCoursesAndTerms() {
     const d = read();
     return reply({
-      faculties: d.faculties,
+      faculties: d.faculties.map((f) => ({ ...f, faculty: f.faculty || UNGROUPED })),
       teachers: d.users.filter((u) => u.role === "teacher").map(safeUser),
       courses: d.courses
         .map((c) => ({ ...c, teacherName: c.teacherId ? userName(d, c.teacherId) : "Unassigned", studentCount: studentsInCourse(d, c).length }))
@@ -640,16 +661,28 @@ export const api = {
     return reply(course);
   },
 
-  async createFaculty({ code, name, semesters }) {
+  /**
+   * Adds one programme. `faculty` is the faculty it sits under (for example
+   * "Faculty of Science & Technology"); programmes with the same faculty name
+   * are grouped together on the Courses & faculty page.
+   */
+  async createFaculty({ faculty: facultyName, code, name, semesters }) {
     const d = read();
-    if (!code?.trim() || !name?.trim()) fail("Enter a faculty code and name.");
+    if (!code?.trim() || !name?.trim()) fail("Enter a programme code and name.");
+    if (!facultyName?.trim()) fail("Enter the faculty this programme belongs to.");
     const c = code.trim().toUpperCase();
     if (d.faculties.some((f) => f.code === c)) fail(`${c} already exists.`);
-    const faculty = { code: c, name: name.trim(), semesters: Math.max(1, Number(semesters) || 8), current: 1 };
-    d.faculties.push(faculty);
-    log(d, "Faculty added", `${faculty.code} · ${faculty.name}`);
+    const programme = {
+      code: c,
+      name: name.trim(),
+      faculty: facultyName.trim(),
+      semesters: Math.max(1, Number(semesters) || 8),
+      current: 1,
+    };
+    d.faculties.push(programme);
+    log(d, "Programme added", `${programme.faculty} · ${programme.code} ${programme.name}`);
     write(d);
-    return reply(faculty);
+    return reply(programme);
   },
 
   /** Moves the faculty to its next semester and every student in it forward by one. */
@@ -694,7 +727,7 @@ export const api = {
     return reply({ ...d, users: d.users.map(safeUser), exportedAt: now() });
   },
 
-  /** Wipes this server's Origyn data. The next visit goes back to first-run setup. */
+  /** Wipes this server's Origyn data and puts the default administrator and demo data back. */
   async resetAll() {
     localStorage.removeItem(KEY);
     return reply(true);

@@ -174,7 +174,7 @@ export default function AccountModal({ role, open, onClose, faculties = [], cour
 
       {role === "student" &&
         (faculties.length === 0 ? (
-          <p className="help">Add a faculty under Courses &amp; terms before adding students.</p>
+          <p className="help">Add a programme under Courses &amp; faculty before adding students.</p>
         ) : (
           <div className="field-row">
             <Field label="Programme" htmlFor="acc-programme">
@@ -208,7 +208,7 @@ export default function AccountModal({ role, open, onClose, faculties = [], cour
               value={form.semesters}
               onChange={setSemesters}
               placeholder="Choose semesters"
-              emptyText="No semesters yet. Add a faculty under Courses & terms."
+              emptyText="No semesters yet. Add a programme under Courses & faculty."
             />
           </Field>
           <Field label="Courses" htmlFor="acc-courses">

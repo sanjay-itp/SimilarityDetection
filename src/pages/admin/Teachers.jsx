@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
-import { Empty, ErrorMessage, Loading, PageHeader, Tabs, Tag } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading, Notice, PageHeader, Tabs, Tag } from "../../components/ui.jsx";
 import AccountModal from "./AccountModal.jsx";
 import UserDetails from "./UserDetails.jsx";
 import { useNewParam } from "./useNewParam.js";
@@ -14,6 +14,7 @@ export default function Teachers() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [faculty, setFaculty] = useState("all");
+  const [notice, setNotice] = useState("");
   const { data, loading, error, reload } = useAsync(() => api.listUsers(), []);
 
   if (loading && !data) return <Loading />;
@@ -33,6 +34,8 @@ export default function Teachers() {
         subtitle={`${teachers.length} teacher account${teachers.length === 1 ? "" : "s"} · created by administrators`}
         actions={<button className="btn btn--primary" type="button" onClick={() => setOpen(true)}>Add teacher</button>}
       />
+
+      <Notice onClose={() => setNotice("")}>{notice}</Notice>
 
       <section className="card" aria-label="Teacher accounts">
         <div className="list-toolbar">
@@ -81,9 +84,20 @@ export default function Teachers() {
             </table>
           </div>
         )}
+        <p className="help">Click a teacher to see or edit their profile, faculty and courses.</p>
       </section>
 
-      <UserDetails user={selected} courses={courses} faculties={faculties} onClose={() => setSelected(null)} />
+      <UserDetails
+        user={selected}
+        courses={courses}
+        faculties={faculties}
+        onClose={() => setSelected(null)}
+        onSaved={(updated) => {
+          setSelected(updated);
+          setNotice(`Saved changes to ${updated.name}.`);
+          reload();
+        }}
+      />
       <AccountModal role="teacher" open={open} onClose={() => setOpen(false)} faculties={faculties} courses={courses} onCreated={reload} />
     </>
   );

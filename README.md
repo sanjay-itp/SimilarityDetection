@@ -1,6 +1,6 @@
 # Origyn · Front end
 
-Origyn is a similarity detection system for coursework. Each institution hosts it on its own server, and the person who hosts it becomes the **administrator**.
+Origyn is a similarity detection system for coursework. Each institution hosts it on its own server and runs it through the **administrator** account it ships with.
 
 This repository contains the **front end only** (React + Vite). It follows the "v2 · Minimal" Figma design: white, minimal, one blue accent, no icons.
 
@@ -72,35 +72,34 @@ The dev server (`npm run dev`) and the hosted app (`npm run host`) forward `/api
 
 The mail service only listens on `127.0.0.1` and allows 60 emails a minute by default (`MAIL_RATE_PER_MIN`). It is a stopgap: once the real backend exists, it should send this email itself as part of creating the account.
 
-## First run: the host becomes the admin
+## First run: sign in as the default admin
 
-1. Open Origyn in a browser. With no administrator yet, it shows **Set up Origyn**.
-2. Enter the institution name, your name, email and a password (8+ characters). This account is the administrator.
-3. Leave **Load demo data** ticked to try Origyn out with sample courses, teachers and students. Untick it for a clean start.
-4. As admin you then:
-   - add faculties and semesters, then courses, under **Courses & terms**
+There is no setup screen. The first time Origyn opens in a browser it creates the
+institution, a default administrator and the demo data, and goes straight to **Sign in**.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@ics.dev | origyn123 |
+| Teacher | c.thapa@ics.dev (ENGL 210) | origyn123 |
+| Teacher | r.suri@ics.dev (CACS 101) | origyn123 |
+| Student | priya@student.ics.dev | origyn123 |
+| Student | daniel@student.ics.dev | origyn123 |
+
+**Change the default administrator's password before real use**, and set the real
+institution name under **System settings**.
+
+As admin you then:
+   - add programmes and courses under **Courses & faculty**
    - add students under **Students** (Add student opens a popup form), or import them from a CSV file (`name, email, student_id, programme, semester`)
    - add teachers under **Teachers** (Add teacher opens a popup form where you can also assign courses)
    - add more administrators under **System settings → Administrators**
    - each new student and teacher is emailed their temporary password (see [Account emails](#account-emails)); the popup also shows it once
-   - click a name in the Students or Teachers list to see that person's details
+   - click a name in the Students or Teachers list to open and edit that person's profile
 
 Students see every course for their programme and semester. They cannot join courses themselves.
 
-**System settings → Reset Origyn** wipes everything and returns to first-run setup.
-
-### Demo accounts (only if demo data was loaded)
-
-All demo teachers and students use the password `origyn123`.
-
-| Role | Email |
-|---|---|
-| Teacher | c.thapa@ics.dev (ENGL 210) |
-| Teacher | r.suri@ics.dev (CACS 101) |
-| Student | priya@student.ics.dev |
-| Student | daniel@student.ics.dev |
-
-The admin is the account you created during setup.
+**System settings → Reset Origyn** wipes everything and puts the default administrator
+and demo data back.
 
 ---
 
@@ -114,20 +113,20 @@ src/
   App.jsx                  all routes
   services/
     api.js                 data layer (mock); swap for real API calls
-    mockData.js            demo data loaded at setup
+    mockData.js            demo data, loaded on first run
   context/AuthContext.jsx  signed-in user, login / logout
   hooks/useAsync.js        loading / error state for api calls
   utils/format.js          dates, file sizes, CSV download
   components/              shared UI: AppShell (sidebar), FileUpload, Modal (popup), ui.jsx
   layouts/                 StudentLayout, TeacherLayout, AdminLayout
   pages/
-    auth/                  Login, Setup
+    auth/                  Login
     student/               Dashboard, Courses, Assignments, SubmitAssignment (also the "View only" page)
     teacher/               Dashboard, Courses, Course (+ AssignmentForm), ReviewQueue, Submissions, Report
-    admin/                 Dashboard, Students, Teachers, AccountModal (add-account popup), UserDetails, CoursesTerms, SystemSettings
+    admin/                 Dashboard, Students, Teachers, AccountModal (add-account popup), CourseModal, UserDetails, CoursesFaculty, SystemSettings
   styles/
     base.css               tokens + shared components (all roles)
-    auth.css               sign-in and setup only
+    auth.css               sign-in only
     student.css            student pages only
     teacher.css            teacher pages only
     admin.css              admin pages only
@@ -186,3 +185,14 @@ Admin
 - New student and teacher accounts are emailed their details (see [Account emails](#account-emails)).
 
 Not built yet (shown greyed out in the menus): Profile, Analytics, teacher Settings, Audit log.
+
+---
+
+### Phase 7 changes
+
+- **First-run setup is gone.** `pages/auth/Setup.jsx` and `components/SetupGate.jsx` are deleted, and so is the `/setup` route. The first visit now bootstraps the institution, a default administrator (`admin@ics.dev` / `origyn123`) and the demo data, then goes to Sign in.
+- **Admin dashboard:** the **Add new course** button is gone. Courses are added under Courses & faculty.
+- **Students:** clicking a student opens their profile with every field already editable. Save changes writes it; no separate Edit step.
+- **Teachers:** clicking a teacher opens the same editable profile: name, email, faculty and the courses they teach. Unticking a course leaves that course without a teacher.
+- **Courses & terms is now Courses & faculty**, a four-level drill-down: faculties, then the programmes in a faculty, then that programme's semesters, then the courses in that semester. A **Back** button goes up one level and a trail above the title shows where you are. Add course sits on the semester level with the programme and semester fixed; add programme sits on the faculty level.
+- Programmes now carry the faculty they belong to, so several programmes can sit under one faculty. Demo data has BCA and BSCCSIT under Faculty of Science & Technology, and BIM under Faculty of Management.

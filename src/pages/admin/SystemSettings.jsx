@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useSetup } from "../../components/SetupGate.jsx";
 import { ErrorMessage, Field, Loading, Notice, PageHeader, Tag } from "../../components/ui.jsx";
 import AccountModal from "./AccountModal.jsx";
 import { download } from "../../utils/format.js";
@@ -15,7 +14,6 @@ export default function SystemSettings() {
   const admins = useAsync(() => api.listUsers(), []);
   const [adminOpen, setAdminOpen] = useState(false);
   const { logout } = useAuth();
-  const { refresh } = useSetup();
   const navigate = useNavigate();
   const [form, setForm] = useState(null);
   const [saveError, setSaveError] = useState(null);
@@ -58,8 +56,7 @@ export default function SystemSettings() {
     if (answer !== "RESET") return;
     await api.resetAll();
     logout();
-    await refresh();
-    navigate("/setup", { replace: true });
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -105,7 +102,7 @@ export default function SystemSettings() {
           </p>
           <button className="btn btn--block" type="button" onClick={exportData}>Download backup (.json)</button>
           <hr className="divider" />
-          <p className="card__desc">Reset removes all data, including demo data, and returns to first-run setup.</p>
+          <p className="card__desc">Reset removes all data and puts the default administrator and demo data back.</p>
           <button className="btn btn--block btn--danger" type="button" onClick={reset}>Reset Origyn</button>
         </section>
       </div>

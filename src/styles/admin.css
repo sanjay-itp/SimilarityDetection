@@ -53,7 +53,7 @@
 .role-admin .summary dd { font-weight: 500; text-align: right; word-break: break-all; }
 .role-admin .summary code { font-size: 14px; }
 
-/* ---------- Courses & terms, System settings ---------- */
+/* ---------- Courses & faculty, System settings ---------- */
 .role-admin .settings-layout { grid-template-columns: minmax(0, 1fr) 380px; }
 
 @media (max-width: 1100px) {
@@ -86,3 +86,11 @@
 .role-admin .table tr.clickable { cursor: pointer; }
 .role-admin .table tr.clickable:hover td { background: var(--color-soft); }
 .role-admin .table tr.clickable .link-btn { font-size: inherit; text-align: left; }
+
+/* ---------- Courses & faculty: drill-down ---------- */
+.role-admin .crumbs { margin-bottom: 4px; font-size: 13px; }
+.role-admin .row--clickable { cursor: pointer; }
+.role-admin .row--clickable:hover { background: var(--color-soft); }
+.role-admin .row--clickable:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.role-admin .page-header .actions { display: flex; gap: 8px; }
+.role-admin .input[readonly] { background: var(--color-soft); color: var(--color-muted); }

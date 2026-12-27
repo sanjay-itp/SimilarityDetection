@@ -1,17 +1,13 @@
-import { useState } from "react";
 import { useAsync } from "../../hooks/useAsync.js";
 import { api } from "../../services/api.js";
 import { DEMO_PASSWORD } from "../../services/mockData.js";
-import { Empty, ErrorMessage, Loading, Notice, PageHeader, StatCard } from "../../components/ui.jsx";
+import { Empty, ErrorMessage, Loading, PageHeader, StatCard } from "../../components/ui.jsx";
 import { relative } from "../../utils/format.js";
-import CourseModal from "./CourseModal.jsx";
 
 const CHART_HEIGHT = 200;
 
 export default function AdminDashboard() {
-  const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState("");
-  const { data, loading, error, reload } = useAsync(() => api.getAdminHome(), []);
+  const { data, loading, error } = useAsync(() => api.getAdminHome(), []);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorMessage error={error} />;
 
@@ -24,10 +20,7 @@ export default function AdminDashboard() {
       <PageHeader
         title="System overview"
         subtitle={`${institution?.name ?? "Origyn"}${institution?.department ? ` · ${institution.department}` : ""}`}
-        actions={<button className="btn btn--primary" type="button" onClick={() => setAdding(true)}>Add new course</button>}
       />
-
-      <Notice onClose={() => setNotice("")}>{notice}</Notice>
 
       {institution?.demo && (
         <div className="note">
@@ -50,7 +43,7 @@ export default function AdminDashboard() {
           <h2 className="card__title" id="chart-title">Flag rate by course</h2>
           <p className="card__desc">Share of submissions flagged above threshold, per course.</p>
           {flagRate.length === 0 ? (
-            <Empty>No courses yet. Add them under Courses &amp; terms.</Empty>
+            <Empty>No courses yet. Add them under Courses &amp; faculty.</Empty>
           ) : (
             <div className="chart" role="img" aria-label={`Flag rate: ${flagRate.map((c) => `${c.code} ${c.rate}%`).join(", ")}`}>
               {flagRate.map((c) => (
@@ -76,15 +69,6 @@ export default function AdminDashboard() {
           </ul>
         </section>
       </div>
-
-      <CourseModal
-        open={adding}
-        onClose={() => setAdding(false)}
-        onCreated={(c) => {
-          setNotice(`Added ${c.code} · ${c.name}.`);
-          reload();
-        }}
-      />
     </>
   );
 }

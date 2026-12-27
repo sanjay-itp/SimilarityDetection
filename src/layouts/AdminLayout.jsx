@@ -6,7 +6,7 @@ const NAV = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/students", label: "Students" },
   { to: "/admin/teachers", label: "Teachers" },
-  { to: "/admin/courses", label: "Courses & terms" },
+  { to: "/admin/courses", label: "Courses & faculty" },
   { to: "/admin/settings", label: "System settings" },
 ];
 

@@ -8,9 +8,11 @@ const BLANK = { code: "", name: "", programme: "", semester: "", teacherId: "" }
 
 /**
  * Popup form for adding one course: code, programme, name, semester and an
- * optional teacher (leave it on "Assign later" if the teacher has not signed up yet).
+ * optional teacher (leave it on "Sign up later" if the teacher has not signed
+ * up yet). Pass `programme` and `semester` to fix them, as the Courses &
+ * faculty page does when adding a course inside one semester.
  */
-export default function CourseModal({ open, onClose, onCreated }) {
+export default function CourseModal({ open, onClose, onCreated, programme: fixedProgramme, semester: fixedSemester }) {
   const [lists, setLists] = useState(null); // { faculties, teachers }
   const [loadError, setLoadError] = useState(null);
   const [course, setCourse] = useState(BLANK);
@@ -34,9 +36,9 @@ export default function CourseModal({ open, onClose, onCreated }) {
 
   const faculties = lists?.faculties ?? [];
   const teachers = lists?.teachers ?? [];
-  const programmeCode = course.programme || faculties[0]?.code || "";
+  const programmeCode = fixedProgramme || course.programme || faculties[0]?.code || "";
   const programme = faculties.find((f) => f.code === programmeCode);
-  const semester = course.semester || programme?.current || 1;
+  const semester = fixedSemester ?? (course.semester || programme?.current || 1);
   const set = (key) => (e) =>
     setCourse((c) => ({ ...c, [key]: e.target.value, ...(key === "programme" ? { semester: "" } : {}) }));
 
@@ -76,7 +78,7 @@ export default function CourseModal({ open, onClose, onCreated }) {
       ) : !lists ? (
         <Loading />
       ) : faculties.length === 0 ? (
-        <p className="help">Add a faculty under Courses &amp; terms before adding courses.</p>
+        <p className="help">Add a programme under Courses &amp; faculty before adding courses.</p>
       ) : (
         <>
           <div className="field-row">
@@ -84,9 +86,13 @@ export default function CourseModal({ open, onClose, onCreated }) {
               <input className="input" id="cm-code" value={course.code} onChange={set("code")} placeholder="ENGL 210" autoComplete="off" />
             </Field>
             <Field label="Programme" htmlFor="cm-prog">
-              <select className="input" id="cm-prog" value={programmeCode} onChange={set("programme")}>
-                {faculties.map((f) => <option key={f.code} value={f.code}>{f.code} · {f.name}</option>)}
-              </select>
+              {fixedProgramme ? (
+                <input className="input" id="cm-prog" value={`${programmeCode}${programme ? ` · ${programme.name}` : ""}`} readOnly />
+              ) : (
+                <select className="input" id="cm-prog" value={programmeCode} onChange={set("programme")}>
+                  {faculties.map((f) => <option key={f.code} value={f.code}>{f.code} · {f.name}</option>)}
+                </select>
+              )}
             </Field>
           </div>
           <Field label="Course name" htmlFor="cm-name">
@@ -94,11 +100,15 @@ export default function CourseModal({ open, onClose, onCreated }) {
           </Field>
           <div className="field-row">
             <Field label="Semester" htmlFor="cm-sem">
-              <select className="input" id="cm-sem" value={semester} onChange={set("semester")}>
-                {Array.from({ length: programme?.semesters ?? 8 }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>Semester {roman(n)}</option>
-                ))}
-              </select>
+              {fixedSemester != null ? (
+                <input className="input" id="cm-sem" value={`Semester ${roman(semester)}`} readOnly />
+              ) : (
+                <select className="input" id="cm-sem" value={semester} onChange={set("semester")}>
+                  {Array.from({ length: programme?.semesters ?? 8 }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>Semester {roman(n)}</option>
+                  ))}
+                </select>
+              )}
             </Field>
             <Field label="Teacher" htmlFor="cm-teacher">
               <select className="input" id="cm-teacher" value={course.teacherId} onChange={set("teacherId")}>
